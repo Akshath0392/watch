@@ -1,0 +1,12 @@
+server:
+  port: 8080
+
+watch:
+  data-dir: ${user.home}/.watch/data
+  refresh-interval-ms: 1800000
+
+spring:
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
