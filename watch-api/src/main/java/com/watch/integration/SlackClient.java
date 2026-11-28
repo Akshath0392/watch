@@ -1,8 +1,8 @@
 package com.watch.integration;
 
 import com.watch.storage.ConfigStore;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -11,13 +11,17 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-@Slf4j
 @Component
-@RequiredArgsConstructor
 public class SlackClient {
+
+    private static final Logger log = LoggerFactory.getLogger(SlackClient.class);
 
     private final ConfigStore configStore;
     private final HttpClient http = HttpClient.newHttpClient();
+
+    public SlackClient(ConfigStore configStore) {
+        this.configStore = configStore;
+    }
 
     public void postDigest(String content) {
         String webhookUrl = configStore.get().getSlackWebhookUrl();

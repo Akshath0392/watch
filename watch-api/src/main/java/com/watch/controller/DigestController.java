@@ -8,7 +8,6 @@ import com.watch.storage.ConfigStore;
 import com.watch.storage.DigestStore;
 import com.watch.storage.PulseStore;
 import com.watch.storage.WorkDayStore;
-import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +18,6 @@ import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/api/digests")
-@RequiredArgsConstructor
 public class DigestController {
 
     private final DigestStore digestStore;
@@ -28,6 +26,16 @@ public class DigestController {
     private final ConfigStore configStore;
     private final AnthropicClient anthropic;
     private final SlackClient slack;
+
+    public DigestController(DigestStore digestStore, WorkDayStore workDayStore, PulseStore pulseStore,
+                            ConfigStore configStore, AnthropicClient anthropic, SlackClient slack) {
+        this.digestStore = digestStore;
+        this.workDayStore = workDayStore;
+        this.pulseStore = pulseStore;
+        this.configStore = configStore;
+        this.anthropic = anthropic;
+        this.slack = slack;
+    }
 
     @GetMapping("/{date}")
     public EodDigest get(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {

@@ -4,7 +4,6 @@ import com.watch.model.Task;
 import com.watch.model.TaskStatus;
 import com.watch.model.WorkDay;
 import com.watch.storage.WorkDayStore;
-import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,10 +15,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/days/{date}/tasks")
-@RequiredArgsConstructor
 public class TaskController {
 
     private final WorkDayStore store;
+
+    public TaskController(WorkDayStore store) {
+        this.store = store;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

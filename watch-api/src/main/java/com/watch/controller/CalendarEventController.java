@@ -3,7 +3,6 @@ package com.watch.controller;
 import com.watch.model.CalendarEvent;
 import com.watch.model.WorkDay;
 import com.watch.storage.WorkDayStore;
-import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -14,10 +13,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/days/{date}/events")
-@RequiredArgsConstructor
 public class CalendarEventController {
 
     private final WorkDayStore store;
+
+    public CalendarEventController(WorkDayStore store) {
+        this.store = store;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

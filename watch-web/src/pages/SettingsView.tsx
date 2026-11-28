@@ -1,51 +1,75 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { configApi } from '../api/config';
 import type { WatchConfig } from '../types';
 
-type Section = {
-  title: string;
-  fields: { key: keyof WatchConfig; label: string; placeholder?: string; type?: string }[];
-};
+type ArrayKey = 'githubRepos' | 'bitbucketRepos';
+const ARRAY_KEYS: ArrayKey[] = ['githubRepos', 'bitbucketRepos'];
 
-const sections: Section[] = [
+type Field = { key: keyof WatchConfig; label: string; placeholder?: string; secret?: boolean; multiline?: boolean };
+type Section = { title: string; fields: Field[] };
+
+const SECTIONS: Section[] = [
   {
     title: 'Jira',
     fields: [
-      { key: 'jiraBaseUrl', label: 'Base URL', placeholder: 'https://your-org.atlassian.net' },
-      { key: 'jiraEmail', label: 'Email' },
-      { key: 'jiraApiKey', label: 'API Key', type: 'password' },
+      { key: 'jiraUrl',     label: 'Base URL',      placeholder: 'https://your-org.atlassian.net' },
+      { key: 'jiraEmail',   label: 'Account Email', placeholder: 'you@company.com' },
+      { key: 'jiraApiKey',  label: 'API Key',       secret: true },
+      { key: 'jiraJql', label: 'Base JQL', placeholder: 'project = ENG AND sprint in openSprints()', multiline: true },
     ],
   },
   {
     title: 'GitHub',
     fields: [
-      { key: 'githubOrg', label: 'Org / Owner' },
-      { key: 'githubPat', label: 'Personal Access Token', type: 'password' },
+      { key: 'githubOrg',   label: 'Org / Owner' },
+      { key: 'githubPat',   label: 'Personal Access Token', secret: true },
+      { key: 'githubRepos', label: 'Repos',  placeholder: 'repo1, repo2' },
     ],
   },
   {
     title: 'Bitbucket',
     fields: [
-      { key: 'bitbucketWorkspace', label: 'Workspace' },
-      { key: 'bitbucketUsername', label: 'Username' },
-      { key: 'bitbucketAppPassword', label: 'App Password', type: 'password' },
+      { key: 'bitbucketWorkspace',   label: 'Workspace' },
+      { key: 'bitbucketAppPassword', label: 'App Password', secret: true },
+      { key: 'bitbucketRepos',       label: 'Repos', placeholder: 'repo1, repo2' },
+    ],
+  },
+  {
+    title: 'Google Calendar',
+    fields: [
+      { key: 'googleClientId',     label: 'Client ID' },
+      { key: 'googleClientSecret', label: 'Client Secret', secret: true },
+      { key: 'googleRefreshToken', label: 'Refresh Token', secret: true },
     ],
   },
   {
     title: 'Slack',
     fields: [
-      { key: 'slackWebhookUrl', label: 'Incoming Webhook URL', type: 'password' },
-      { key: 'slackDefaultChannel', label: 'Default Channel', placeholder: '#engineering' },
+      { key: 'slackWebhookUrl', label: 'Incoming Webhook URL', secret: true },
+      { key: 'digestChannel',   label: 'Channel', placeholder: '#engineering' },
     ],
   },
   {
     title: 'Anthropic',
     fields: [
-      { key: 'anthropicApiKey', label: 'API Key', type: 'password' },
+      { key: 'anthropicApiKey', label: 'API Key', secret: true },
     ],
   },
 ];
+
+function displayValue(form: Partial<WatchConfig>, key: keyof WatchConfig): string {
+  const v = form[key];
+  if (Array.isArray(v)) return v.join(', ');
+  return (v as string | undefined) ?? '';
+}
+
+function parseValue(key: keyof WatchConfig, raw: string): string | string[] {
+  if ((ARRAY_KEYS as string[]).includes(key)) {
+    return raw.split(',').map(s => s.trim()).filter(Boolean);
+  }
+  return raw;
+}
 
 export default function SettingsView() {
   const qc = useQueryClient();
@@ -57,41 +81,77 @@ export default function SettingsView() {
 
   const save = useMutation({
     mutationFn: () => configApi.saveConfig(form),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['config'] }); setSaved(true); setTimeout(() => setSaved(false), 2000); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['config'] });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    },
   });
 
-  const set = (key: keyof WatchConfig, value: string) => setForm(f => ({ ...f, [key]: value }));
+  const set = (key: keyof WatchConfig, raw: string) =>
+    setForm(f => ({ ...f, [key]: parseValue(key, raw) }));
 
   return (
-    <div style={{ padding: 24, maxWidth: 580, margin: '0 auto' }}>
-      <h2 style={{ margin: '0 0 24px', fontSize: 18, fontWeight: 700 }}>Settings</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {sections.map(s => (
-          <div key={s.title} className="card">
-            <div style={{ fontWeight: 600, marginBottom: 12, fontSize: 13 }}>{s.title}</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {s.fields.map(f => (
-                <div key={f.key}>
-                  <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>{f.label}</label>
-                  <input
-                    type={f.type ?? 'text'}
-                    value={(form[f.key] as string) ?? ''}
-                    placeholder={f.placeholder}
-                    onChange={e => set(f.key, e.target.value)}
-                    style={{ width: '100%' }}
-                  />
-                </div>
-              ))}
-            </div>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 3 }}>
+            Configuration
           </div>
-        ))}
+          <div className="page-title">Integrations</div>
+        </div>
       </div>
-      <div style={{ marginTop: 20, display: 'flex', gap: 10, alignItems: 'center' }}>
+
+      {SECTIONS.map(section => (
+        <div key={section.title} className="section-row">
+          <div className="slabel">{section.title}</div>
+          {section.fields.map(f => (
+            <div key={String(f.key)} style={{ display: 'flex', alignItems: 'center', padding: '8px 20px', borderBottom: '1px solid var(--border2)', gap: 16 }}>
+              <label style={{
+                fontFamily: 'var(--mono)',
+                fontSize: 9,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+                width: 120,
+                flexShrink: 0,
+              }}>
+                {f.label}
+              </label>
+              {f.multiline ? (
+                <textarea
+                  value={displayValue(form, f.key)}
+                  placeholder={f.placeholder ?? ''}
+                  onChange={e => set(f.key, e.target.value)}
+                  rows={2}
+                  style={{ flex: 1, fontSize: 12, resize: 'vertical', fontFamily: 'var(--mono)' }}
+                />
+              ) : (
+                <input
+                  type={f.secret ? 'password' : 'text'}
+                  value={displayValue(form, f.key)}
+                  placeholder={f.placeholder ?? ''}
+                  onChange={e => set(f.key, e.target.value)}
+                  style={{ flex: 1, fontSize: 12 }}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 20 }}>
         <button className="btn btn-primary" onClick={() => save.mutate()} disabled={save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save'}
+          {save.isPending ? 'Saving…' : 'Save config'}
         </button>
-        {saved && <span style={{ color: 'var(--success)', fontSize: 13 }}>Saved</span>}
-        {save.error && <span style={{ color: 'var(--danger)', fontSize: 13 }}>Error saving</span>}
+        {saved && (
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--green)' }}>
+            Saved
+          </span>
+        )}
+        {save.error && (
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--red)' }}>Error saving</span>
+        )}
       </div>
     </div>
   );

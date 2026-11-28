@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { digestsApi } from '../api/digests';
 
@@ -16,49 +16,84 @@ export default function DigestView({ date }: Props) {
 
   const draft = useMutation({
     mutationFn: () => digestsApi.createDraft(date),
-    onSuccess: (d) => { qc.invalidateQueries({ queryKey: ['digest', date] }); setContent(d.draftContent ?? ''); },
+    onSuccess: d => { qc.invalidateQueries({ queryKey: ['digest', date] }); setContent(d.draftContent ?? ''); },
   });
-
   const save = useMutation({
     mutationFn: () => digestsApi.updateDraft(date, content),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['digest', date] }),
   });
-
   const send = useMutation({
     mutationFn: () => digestsApi.approveAndSend(date),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['digest', date] }),
   });
 
-  if (isLoading) return <div style={{ padding: 32 }} className="muted">Loading…</div>;
+  if (isLoading) return <div className="page muted" style={{ paddingTop: 40 }}>Loading…</div>;
 
   const isSent = digest?.status === 'SENT';
 
   return (
-    <div style={{ padding: 24, maxWidth: 680, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>EOD Digest — {date}</h2>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 3 }}>
+            EOD Digest
+          </div>
+          <div className="page-title">{date}</div>
+        </div>
         {digest?.status && (
-          <span className={`badge ${isSent ? 'badge-done' : 'badge-inprog'}`}>{digest.status}</span>
+          <span style={{
+            fontFamily: 'var(--mono)',
+            fontSize: 9,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: isSent ? 'var(--green)' : 'var(--amber)',
+            border: `1px solid ${isSent ? 'var(--green)' : 'var(--amber)'}`,
+            padding: '3px 7px',
+            borderRadius: 'var(--radius)',
+          }}>
+            {digest.status}
+          </span>
         )}
       </div>
 
       {!digest && (
-        <button className="btn btn-primary" onClick={() => draft.mutate()} disabled={draft.isPending}>
-          {draft.isPending ? 'Generating…' : 'Generate draft'}
-        </button>
+        <div className="section-row">
+          <div style={{ padding: '20px' }}>
+            <p style={{ color: 'var(--muted)', fontSize: 12, marginBottom: 14, lineHeight: 1.6 }}>
+              Generates a draft from today's tasks and team pulse, then lets you edit before sending to Slack.
+            </p>
+            <button className="btn btn-primary" onClick={() => draft.mutate()} disabled={draft.isPending}>
+              {draft.isPending ? 'Generating…' : 'Generate Draft'}
+            </button>
+          </div>
+        </div>
       )}
 
       {digest && (
-        <>
-          <textarea
-            value={content}
-            onChange={e => setContent(e.target.value)}
-            readOnly={isSent}
-            rows={14}
-            style={{ width: '100%', resize: 'vertical', marginBottom: 12, background: isSent ? '#161820' : undefined }}
-          />
+        <div className="section-row">
+          <div className="slabel">
+            {isSent ? 'Sent content' : 'Draft — edit before sending'}
+          </div>
+          <div style={{ padding: '12px 20px' }}>
+            <textarea
+              value={content}
+              onChange={e => setContent(e.target.value)}
+              readOnly={isSent}
+              rows={12}
+              style={{
+                width: '100%',
+                resize: 'vertical',
+                lineHeight: 1.65,
+                fontSize: 12,
+                background: isSent ? 'var(--surface)' : 'var(--surface2)',
+                border: `1px solid ${isSent ? 'var(--border)' : 'var(--border)'}`,
+                color: isSent ? 'var(--muted)' : 'var(--text)',
+              }}
+            />
+          </div>
+
           {!isSent && (
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: 8, padding: '0 20px 16px' }}>
               <button className="btn" onClick={() => draft.mutate()} disabled={draft.isPending}>Regenerate</button>
               <button className="btn" onClick={() => save.mutate()} disabled={save.isPending}>Save edits</button>
               <button
@@ -66,20 +101,21 @@ export default function DigestView({ date }: Props) {
                 onClick={() => { if (window.confirm('Post this digest to Slack?')) send.mutate(); }}
                 disabled={send.isPending}
               >
-                {send.isPending ? 'Sending…' : 'Approve & Send'}
+                {send.isPending ? 'Sending…' : 'Approve + Send'}
               </button>
             </div>
           )}
-          {isSent && (
-            <div className="muted" style={{ fontSize: 13 }}>
-              Sent {digest.sentAt ? new Date(digest.sentAt).toLocaleString() : ''}
+
+          {isSent && digest.sentAt && (
+            <div style={{ padding: '0 20px 16px', fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--muted2)', letterSpacing: '0.06em' }}>
+              Sent {new Date(digest.sentAt).toLocaleString()}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {(draft.error || send.error) && (
-        <div className="error-box" style={{ marginTop: 12 }}>
+        <div className="error-box" style={{ margin: '12px 0' }}>
           {String(draft.error ?? send.error)}
         </div>
       )}

@@ -1,7 +1,6 @@
 package com.watch.storage;
 
 import com.watch.model.EodDigest;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
@@ -9,10 +8,13 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 @Component
-@RequiredArgsConstructor
 public class DigestStore {
 
     private final FileStore store;
+
+    public DigestStore(FileStore store) {
+        this.store = store;
+    }
 
     private Path file(LocalDate date) {
         return store.dataDir().resolve("digests").resolve(date + ".json");

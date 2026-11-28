@@ -69,15 +69,22 @@ export interface EodDigest {
 }
 
 export interface WatchConfig {
-  jiraBaseUrl?: string;
+  jiraUrl?: string;
   jiraEmail?: string;
   jiraApiKey?: string;
-  githubOrg?: string;
+  jiraJql?: string;
   githubPat?: string;
-  bitbucketWorkspace?: string;
-  bitbucketUsername?: string;
+  githubOrg?: string;
+  githubRepos?: string[];
   bitbucketAppPassword?: string;
+  bitbucketWorkspace?: string;
+  bitbucketRepos?: string[];
+  googleClientId?: string;
+  googleClientSecret?: string;
+  googleRefreshToken?: string;
   slackWebhookUrl?: string;
-  slackDefaultChannel?: string;
   anthropicApiKey?: string;
+  digestTime?: string;
+  digestChannel?: string;
+  refreshIntervalMinutes?: number;
 }

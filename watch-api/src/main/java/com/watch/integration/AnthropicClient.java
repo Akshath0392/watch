@@ -1,12 +1,10 @@
 package com.watch.integration;
 
 import com.watch.model.DayPulse;
-import com.watch.model.PulseSnapshot;
-import com.watch.model.Task;
 import com.watch.model.WorkDay;
 import com.watch.storage.ConfigStore;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -14,25 +12,27 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.List;
 import java.util.stream.Collectors;
 
-@Slf4j
 @Component
-@RequiredArgsConstructor
 public class AnthropicClient {
 
+    private static final Logger log = LoggerFactory.getLogger(AnthropicClient.class);
     private static final String API_URL = "https://api.anthropic.com/v1/messages";
     private static final String MODEL = "claude-sonnet-4-6";
 
     private final ConfigStore configStore;
     private final HttpClient http = HttpClient.newHttpClient();
 
+    public AnthropicClient(ConfigStore configStore) {
+        this.configStore = configStore;
+    }
+
     public String draftDigest(WorkDay day, DayPulse pulse) {
         String apiKey = configStore.get().getAnthropicApiKey();
         if (apiKey == null || apiKey.isBlank()) {
             log.warn("Anthropic API key not configured — returning placeholder digest");
-            return buildPlaceholder(day, pulse);
+            return buildPlaceholder(day);
         }
         String prompt = buildPrompt(day, pulse);
         String requestBody = """
@@ -78,7 +78,7 @@ public class AnthropicClient {
                 """.formatted(day.getDate(), done, total, taskSummary, pulseSummary);
     }
 
-    private String buildPlaceholder(WorkDay day, DayPulse pulse) {
+    private String buildPlaceholder(WorkDay day) {
         long done = day.getTasks().stream().filter(t -> t.getStatus().name().equals("DONE")).count();
         return "EOD — %s: %d/%d tasks completed. Add Anthropic API key in Settings to generate AI drafts."
                 .formatted(day.getDate(), done, day.getTasks().size());

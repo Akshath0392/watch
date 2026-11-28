@@ -9,8 +9,8 @@ import com.watch.model.PulseSnapshot;
 import com.watch.model.TeamMember;
 import com.watch.storage.PulseStore;
 import com.watch.storage.TeamStore;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -19,16 +19,25 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Slf4j
 @Component
-@RequiredArgsConstructor
 public class PulseRefreshScheduler {
+
+    private static final Logger log = LoggerFactory.getLogger(PulseRefreshScheduler.class);
 
     private final JiraClient jira;
     private final GitHubClient github;
     private final BitbucketClient bitbucket;
     private final TeamStore teamStore;
     private final PulseStore pulseStore;
+
+    public PulseRefreshScheduler(JiraClient jira, GitHubClient github, BitbucketClient bitbucket,
+                                  TeamStore teamStore, PulseStore pulseStore) {
+        this.jira = jira;
+        this.github = github;
+        this.bitbucket = bitbucket;
+        this.teamStore = teamStore;
+        this.pulseStore = pulseStore;
+    }
 
     @Scheduled(fixedDelayString = "${watch.refresh-interval-ms:1800000}")
     public void scheduledRefresh() {
@@ -40,11 +49,12 @@ public class PulseRefreshScheduler {
         List<PulseSnapshot> snapshots = members.stream()
                 .map(m -> buildSnapshot(m, date))
                 .toList();
-        pulseStore.save(DayPulse.builder()
+        DayPulse pulse = DayPulse.builder()
                 .date(date)
                 .fetchedAt(LocalDateTime.now())
                 .snapshots(snapshots)
-                .build());
+                .build();
+        pulseStore.save(pulse);
         log.info("Pulse refreshed for {} — {} members", date, members.size());
     }
 

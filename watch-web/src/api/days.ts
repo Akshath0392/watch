@@ -13,4 +13,6 @@ export const daysApi = {
     api.post<CalendarEvent>(`/api/days/${date}/events`, event),
   deleteEvent: (date: string, eventId: string) =>
     api.delete(`/api/days/${date}/events/${eventId}`),
+  syncCalendar: (date: string) =>
+    api.post<WorkDay>(`/api/days/${date}/sync-calendar`, {}),
 };

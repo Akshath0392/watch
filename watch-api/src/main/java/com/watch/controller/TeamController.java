@@ -3,7 +3,6 @@ package com.watch.controller;
 import com.watch.model.TeamConfig;
 import com.watch.model.TeamMember;
 import com.watch.storage.TeamStore;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,10 +12,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/team/members")
-@RequiredArgsConstructor
 public class TeamController {
 
     private final TeamStore store;
+
+    public TeamController(TeamStore store) {
+        this.store = store;
+    }
 
     @GetMapping
     public List<TeamMember> list() {

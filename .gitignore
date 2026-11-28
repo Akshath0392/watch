@@ -5,3 +5,6 @@ dist/
 *.iml
 .DS_Store
 .env
+.pids/
+logs/
+watch-web/package-lock.json

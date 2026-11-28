@@ -1,16 +1,18 @@
 package com.watch.storage;
 
 import com.watch.model.WatchConfig;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
 
 @Component
-@RequiredArgsConstructor
 public class ConfigStore {
 
     private final FileStore store;
+
+    public ConfigStore(FileStore store) {
+        this.store = store;
+    }
 
     private Path file() {
         return store.dataDir().resolve("config.json");

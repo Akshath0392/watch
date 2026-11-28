@@ -2,17 +2,19 @@ package com.watch.storage;
 
 import com.watch.model.TeamConfig;
 import com.watch.model.TeamMember;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
 import java.util.List;
 
 @Component
-@RequiredArgsConstructor
 public class TeamStore {
 
     private final FileStore store;
+
+    public TeamStore(FileStore store) {
+        this.store = store;
+    }
 
     private Path file() {
         return store.dataDir().resolve("team.json");
