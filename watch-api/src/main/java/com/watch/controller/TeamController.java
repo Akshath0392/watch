@@ -32,6 +32,7 @@ public class TeamController {
         TeamMember member = TeamMember.builder()
                 .id(UUID.randomUUID().toString())
                 .name(request.getName())
+                .email(request.getEmail())
                 .jiraAccountId(request.getJiraAccountId())
                 .githubUsername(request.getGithubUsername())
                 .bitbucketUsername(request.getBitbucketUsername())
@@ -50,6 +51,7 @@ public class TeamController {
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (request.getName() != null) member.setName(request.getName());
+        if (request.getEmail() != null) member.setEmail(request.getEmail());
         if (request.getJiraAccountId() != null) member.setJiraAccountId(request.getJiraAccountId());
         if (request.getGithubUsername() != null) member.setGithubUsername(request.getGithubUsername());
         if (request.getBitbucketUsername() != null) member.setBitbucketUsername(request.getBitbucketUsername());

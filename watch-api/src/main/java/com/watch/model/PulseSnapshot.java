@@ -15,6 +15,13 @@ public class PulseSnapshot {
     private List<String> blockers;
     private List<PulseFlag> flags;
 
+    // Scope tracking fields
+    private int scopePlanned;
+    private int scopeCompleted;
+    private int scopeDevDone;
+    private int scopeSlipped;
+    private List<TicketProgress> scopeTickets;
+
     public PulseSnapshot() {}
 
     public String getMemberId() { return memberId; }
@@ -33,6 +40,16 @@ public class PulseSnapshot {
     public void setBlockers(List<String> blockers) { this.blockers = blockers; }
     public List<PulseFlag> getFlags() { return flags; }
     public void setFlags(List<PulseFlag> flags) { this.flags = flags; }
+    public int getScopePlanned() { return scopePlanned; }
+    public void setScopePlanned(int scopePlanned) { this.scopePlanned = scopePlanned; }
+    public int getScopeCompleted() { return scopeCompleted; }
+    public void setScopeCompleted(int scopeCompleted) { this.scopeCompleted = scopeCompleted; }
+    public int getScopeDevDone() { return scopeDevDone; }
+    public void setScopeDevDone(int scopeDevDone) { this.scopeDevDone = scopeDevDone; }
+    public int getScopeSlipped() { return scopeSlipped; }
+    public void setScopeSlipped(int scopeSlipped) { this.scopeSlipped = scopeSlipped; }
+    public List<TicketProgress> getScopeTickets() { return scopeTickets; }
+    public void setScopeTickets(List<TicketProgress> scopeTickets) { this.scopeTickets = scopeTickets; }
 
     public static Builder builder() { return new Builder(); }
 
@@ -46,6 +63,11 @@ public class PulseSnapshot {
         public Builder prsOpen(int v) { s.prsOpen = v; return this; }
         public Builder blockers(List<String> v) { s.blockers = v; return this; }
         public Builder flags(List<PulseFlag> v) { s.flags = v; return this; }
+        public Builder scopePlanned(int v) { s.scopePlanned = v; return this; }
+        public Builder scopeCompleted(int v) { s.scopeCompleted = v; return this; }
+        public Builder scopeDevDone(int v) { s.scopeDevDone = v; return this; }
+        public Builder scopeSlipped(int v) { s.scopeSlipped = v; return this; }
+        public Builder scopeTickets(List<TicketProgress> v) { s.scopeTickets = v; return this; }
         public PulseSnapshot build() { return s; }
     }
 }

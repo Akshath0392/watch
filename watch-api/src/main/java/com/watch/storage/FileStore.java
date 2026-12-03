@@ -23,6 +23,7 @@ public class FileStore {
         Files.createDirectories(this.dataDir.resolve("days"));
         Files.createDirectories(this.dataDir.resolve("pulse"));
         Files.createDirectories(this.dataDir.resolve("digests"));
+        Files.createDirectories(this.dataDir.resolve("scope"));
     }
 
     public <T> Optional<T> read(Path file, Class<T> type) {

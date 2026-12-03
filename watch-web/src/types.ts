@@ -30,13 +30,41 @@ export interface WorkDay {
 export interface TeamMember {
   id: string;
   name: string;
+  email?: string;
   jiraAccountId?: string;
   githubUsername?: string;
   bitbucketUsername?: string;
   slackId?: string;
 }
 
-export type PulseFlag = 'NO_COMMITS_WITH_OPEN_ISSUES' | 'BLOCKED_ISSUE_STALE' | 'PR_OPEN_LONG';
+export type PulseFlag =
+  | 'NO_COMMITS_WITH_OPEN_ISSUES'
+  | 'BLOCKED_ISSUE_STALE'
+  | 'PR_OPEN_LONG'
+  | 'SCOPE_NOT_SET'
+  | 'NO_PROGRESS_ON_SCOPE'
+  | 'SLIPPAGE'
+  | 'HIGH_WIP';
+
+export interface ScopeEntry {
+  memberId: string;
+  jiraKeys: string[];
+}
+
+export interface DailyScope {
+  date: string;
+  entries: ScopeEntry[];
+  carriedForward: boolean;
+}
+
+export type TicketWatchState = 'NOT_STARTED' | 'IN_PROGRESS' | 'BLOCKED' | 'DEV_DONE' | 'DONE';
+
+export interface TicketProgress {
+  jiraKey: string;
+  summary: string;
+  watchState: TicketWatchState;
+  assigneeEmail?: string;
+}
 
 export interface PulseSnapshot {
   memberId: string;
@@ -47,6 +75,11 @@ export interface PulseSnapshot {
   prsOpen: number;
   blockers: string[];
   flags: PulseFlag[];
+  scopePlanned: number;
+  scopeCompleted: number;
+  scopeDevDone: number;
+  scopeSlipped: number;
+  scopeTickets: TicketProgress[];
 }
 
 export interface DayPulse {

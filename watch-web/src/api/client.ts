@@ -18,4 +18,7 @@ export const api = {
   put: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: 'PUT', body: body !== undefined ? JSON.stringify(body) : undefined }),
   delete: (path: string) => request<void>(path, { method: 'DELETE' }),
+  // For multipart/form-data — omit Content-Type so browser sets boundary automatically
+  postForm: <T>(path: string, form: FormData) =>
+    request<T>(path, { method: 'POST', body: form, headers: {} }),
 };

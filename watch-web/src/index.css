@@ -11,9 +11,9 @@
   --border:      #DDE1EE;
   --border2:     #ECEEF5;
   /* Text */
-  --text:        #0D1829;
-  --muted:       #7C88A0;
-  --muted2:      #A8B0C2;
+  --text:        #0A0A0A;
+  --muted:       #4B5A72;
+  --muted2:      #7C8CA8;
   /* Blue — all interactive elements */
   --blue:        #2563EB;
   --blue-bg:     #EEF4FF;
@@ -49,9 +49,9 @@
   --surface2:    #1A2130;
   --border:      #222D45;
   --border2:     #1A2338;
-  --text:        #E2E8F4;
-  --muted:       #6B7A99;
-  --muted2:      #394662;
+  --text:        #F0F4FF;
+  --muted:       #9BAAC8;
+  --muted2:      #5A6E94;
   --blue:        #60A5FA;
   --blue-bg:     #172040;
   --blue-muted:  #1E2D54;
@@ -422,3 +422,86 @@ a:hover { text-decoration: underline; }
 }
 
 .muted { color: var(--muted); }
+
+/* ── Tabs ── */
+.tab-bar {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+  gap: 0;
+  margin-bottom: 20px;
+}
+.tab {
+  padding: 8px 18px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.1s, border-color 0.1s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+.sub-tab-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.sub-tab {
+  padding: 4px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.sub-tab:hover { color: var(--text); border-color: var(--blue); }
+.sub-tab.active {
+  background: var(--blue-bg);
+  border-color: var(--blue);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(2px);
+}
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 460px;
+  max-width: calc(100vw - 48px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.modal-body  { padding: 4px 0; }
+.modal-foot  {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+}

@@ -9,6 +9,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import com.watch.model.TicketProgress;
+import com.watch.model.TicketWatchState;
+
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -18,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
 
 @Component
 public class JiraClient {
@@ -26,11 +30,12 @@ public class JiraClient {
 
     private final ConfigStore configStore;
     private final ObjectMapper mapper;
-    private final HttpClient http = HttpClient.newHttpClient();
+    private final HttpClient http;
 
-    public JiraClient(ConfigStore configStore, ObjectMapper mapper) {
+    public JiraClient(ConfigStore configStore, ObjectMapper mapper, HttpClient http) {
         this.configStore = configStore;
         this.mapper = mapper;
+        this.http = http;
     }
 
     // returns [openIssues, inProgressIssues, blockedIssues]
@@ -81,6 +86,55 @@ public class JiraClient {
         return blockers;
     }
 
+    /**
+     * Fetches progress for a specific set of Jira keys and classifies each ticket
+     * into a Watch-defined state. teamEmails is used to detect DEV_DONE hand-offs.
+     */
+    public List<TicketProgress> fetchTicketProgress(List<String> jiraKeys, Set<String> teamEmails) {
+        WatchConfig config = configStore.get();
+        if (!isConfigured(config) || jiraKeys.isEmpty()) return List.of();
+
+        String keyList = String.join(",", jiraKeys);
+        String jql = "key in (" + keyList + ")";
+        JsonNode issues = searchIssues(config, jql, "summary,status,assignee", jiraKeys.size() + 10);
+        if (issues == null) return List.of();
+
+        List<TicketProgress> result = new ArrayList<>();
+        for (JsonNode issue : issues) {
+            String key = issue.path("key").asText("");
+            String summary = issue.path("fields").path("summary").asText("");
+            JsonNode statusNode = issue.path("fields").path("status");
+            String categoryKey = statusNode.path("statusCategory").path("key").asText("");
+            String statusName = statusNode.path("name").asText("").toLowerCase();
+            JsonNode assigneeNode = issue.path("fields").path("assignee");
+            String assigneeEmail = assigneeNode.isNull() ? null
+                    : assigneeNode.path("emailAddress").asText(null);
+
+            TicketWatchState state;
+            if ("done".equals(categoryKey)) {
+                state = TicketWatchState.DONE;
+            } else if (statusName.contains("block") || statusName.contains("impediment")) {
+                state = TicketWatchState.BLOCKED;
+            } else if (assigneeEmail != null && !teamEmails.isEmpty()
+                    && !teamEmails.contains(assigneeEmail.toLowerCase())) {
+                state = TicketWatchState.DEV_DONE;
+            } else if ("indeterminate".equals(categoryKey)) {
+                state = TicketWatchState.IN_PROGRESS;
+            } else {
+                state = TicketWatchState.NOT_STARTED;
+            }
+
+            result.add(TicketProgress.builder()
+                    .jiraKey(key)
+                    .summary(summary)
+                    .watchState(state)
+                    .assigneeEmail(assigneeEmail)
+                    .build());
+        }
+        log.debug("fetchTicketProgress keys={} results={}", jiraKeys.size(), result.size());
+        return result;
+    }
+
     // Wraps the user's base JQL in parens and scopes it to one assignee.
     // Falls back to open sprints when no JQL is configured.
     private String scopedJql(WatchConfig config, String accountId) {
@@ -94,7 +148,7 @@ public class JiraClient {
         String query = "jql=" + URLEncoder.encode(jql, StandardCharsets.UTF_8)
                 + "&fields=" + fields
                 + "&maxResults=" + maxResults;
-        String url = config.getJiraUrl().replaceAll("/+$", "") + "/rest/api/3/search?" + query;
+        String url = config.getJiraUrl().replaceAll("/+$", "") + "/rest/api/3/search/jql?" + query;
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
