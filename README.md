@@ -32,9 +32,13 @@ watch/
       LLD.md        Low-level design
 ```
 
-## Running locally
+## Prerequisites
 
-> Setup instructions will be added once the skeleton is scaffolded.
+- Java 21+
+- Maven 3.9+
+- Node.js 20+
+
+## Running locally
 
 ```bash
 # backend
@@ -45,6 +49,16 @@ cd watch-web && npm install && npm run dev
 ```
 
 Frontend runs on `localhost:5173`, proxied to backend on `localhost:8080`.
+
+## Running tests
+
+```bash
+# backend
+cd watch-api && mvn test
+
+# frontend
+cd watch-web && npm test
+```
 
 ## Data
 
